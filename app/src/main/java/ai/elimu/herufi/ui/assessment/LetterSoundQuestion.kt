@@ -37,37 +37,45 @@ data class LetterSoundQuestion(
 object LetterSoundQuestionFactory {
 
     /**
-     * Builds a question about the most frequent letter-sound correspondence.
+     * Builds one question for each letter-sound correspondence, ordered from the most to the
+     * least frequent.
      *
-     * The distractor is the most frequent *other* letter-sound that cannot also be a valid
-     * answer, i.e. it must have different letters and a different sound. (For example, if
-     * the correct answer is /k/ → "k", then "c" is not a fair distractor, since it can also
-     * be pronounced /k/.)
+     * The distractor of each question is picked at random among the letter-sounds that cannot
+     * also be a valid answer: neither its sound nor its letters may match the correct answer,
+     * and its letters may not be another spelling of the same sound. (For example, if the
+     * correct answer is /k/ → "k", then "c" is not a fair distractor in any of its
+     * letter-sounds, since it can also be pronounced /k/.)
      *
-     * @return `null` if there is no usable letter-sound, or no valid distractor.
+     * Letter-sounds without letters or sounds, or without any valid distractor, are skipped.
      */
-    fun create(
+    fun createAll(
         candidates: List<LetterSoundCandidate>,
         random: Random = Random.Default
-    ): LetterSoundQuestion? {
+    ): List<LetterSoundQuestion> {
         val byFrequency = candidates
             .filter { it.letters.isNotBlank() && it.soundIpa.isNotBlank() }
             .sortedByDescending { it.usageCount }
 
-        val correct = byFrequency.firstOrNull() ?: return null
-        val distractor = byFrequency.firstOrNull {
-            it.id != correct.id
-                    && !it.letters.equals(correct.letters, ignoreCase = true)
-                    && it.soundIpa != correct.soundIpa
-        } ?: return null
+        // For each sound, all the letters that can represent it
+        val spellingsBySound = byFrequency
+            .groupBy({ it.soundIpa }, { it.letters.lowercase() })
+            .mapValues { it.value.toSet() }
 
-        val correctOption = LetterSoundOption(correct.id, correct.letters)
-        val distractorOption = LetterSoundOption(distractor.id, distractor.letters)
+        return byFrequency.mapNotNull { correct ->
+            val spellings = spellingsBySound.getValue(correct.soundIpa)
+            val distractor = byFrequency
+                .filter { it.soundIpa != correct.soundIpa && it.letters.lowercase() !in spellings }
+                .randomOrNull(random)
+                ?: return@mapNotNull null
 
-        return LetterSoundQuestion(
-            soundIpa = correct.soundIpa,
-            correctOption = correctOption,
-            options = listOf(correctOption, distractorOption).shuffled(random)
-        )
+            val correctOption = LetterSoundOption(correct.id, correct.letters)
+            val distractorOption = LetterSoundOption(distractor.id, distractor.letters)
+
+            LetterSoundQuestion(
+                soundIpa = correct.soundIpa,
+                correctOption = correctOption,
+                options = listOf(correctOption, distractorOption).shuffled(random)
+            )
+        }
     }
 }

@@ -21,11 +21,13 @@ import dagger.hilt.android.AndroidEntryPoint
 /**
  * Assesses knowledge of sound-to-letter correspondences.
  *
- * Loads the most frequent letter-sound, plays/shows its sound, and lets the learner press
- * one of two letter options (one correct, one incorrect).
+ * Iterates through all the letter-sounds, from the most to the least frequent. For each one, the
+ * learner plays its sound and presses one of two letter options (one correct, one incorrect),
+ * then taps "Next" to continue.
  *
- * The activity finishes with [RESULT_OK] and the extra [EXTRA_CORRECT] once the learner taps
- * "Finish" after answering, so callers can use `registerForActivityResult(StartActivityForResult())`.
+ * The activity finishes with [RESULT_OK] and the extras [EXTRA_CORRECT_COUNT] and
+ * [EXTRA_QUESTION_COUNT] once the learner taps "Finish" after answering the last question, so
+ * callers can use `registerForActivityResult(StartActivityForResult())`.
  */
 @AndroidEntryPoint
 class LetterSoundAssessmentActivity : ComponentActivity() {
@@ -68,6 +70,7 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
                         )
                     },
                     onOptionSelected = ::onOptionSelected,
+                    onNext = viewModel::onNext,
                     onFinish = { finishWithResult() }
                 )
             }
@@ -92,8 +95,13 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
 
     private fun finishWithResult() {
         val state = viewModel.uiState.value
-        if (state is LetterSoundAssessmentUiState.Question && state.isAnswered) {
-            setResult(RESULT_OK, Intent().putExtra(EXTRA_CORRECT, state.isCorrect == true))
+        if (state is LetterSoundAssessmentUiState.Question && state.isLast && state.isAnswered) {
+            setResult(
+                RESULT_OK,
+                Intent()
+                    .putExtra(EXTRA_CORRECT_COUNT, viewModel.correctCount)
+                    .putExtra(EXTRA_QUESTION_COUNT, viewModel.questionCount)
+            )
         } else {
             setResult(RESULT_CANCELED)
         }
@@ -101,7 +109,10 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Boolean: whether the learner pressed the correct option. */
-        const val EXTRA_CORRECT = "ai.elimu.herufi.extra.CORRECT"
+        /** Int: the number of questions the learner answered correctly. */
+        const val EXTRA_CORRECT_COUNT = "ai.elimu.herufi.extra.CORRECT_COUNT"
+
+        /** Int: the number of questions in the assessment. */
+        const val EXTRA_QUESTION_COUNT = "ai.elimu.herufi.extra.QUESTION_COUNT"
     }
 }

@@ -37,6 +37,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -110,6 +111,7 @@ fun LetterSoundAssessmentScreen(
     uiState: LetterSoundAssessmentUiState,
     onPlaySound: (LetterSoundQuestion) -> Unit,
     onOptionSelected: (LetterSoundOption) -> Unit,
+    onNext: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -143,12 +145,16 @@ fun LetterSoundAssessmentScreen(
                 )
             }
 
-            is LetterSoundAssessmentUiState.Question -> QuestionContent(
-                state = uiState,
-                onPlaySound = onPlaySound,
-                onOptionSelected = onOptionSelected,
-                onFinish = onFinish
-            )
+            // Keyed, so that nothing (animations, "sound played") carries over to the next question
+            is LetterSoundAssessmentUiState.Question -> key(uiState.question.correctOption.id) {
+                QuestionContent(
+                    state = uiState,
+                    onPlaySound = onPlaySound,
+                    onOptionSelected = onOptionSelected,
+                    onNext = onNext,
+                    onFinish = onFinish
+                )
+            }
         }
     }
 }
@@ -171,6 +177,7 @@ private fun QuestionContent(
     state: LetterSoundAssessmentUiState.Question,
     onPlaySound: (LetterSoundQuestion) -> Unit,
     onOptionSelected: (LetterSoundOption) -> Unit,
+    onNext: () -> Unit,
     onFinish: () -> Unit
 ) {
     Column(
@@ -220,8 +227,10 @@ private fun QuestionContent(
         Box(modifier = Modifier.height(56.dp), contentAlignment = Alignment.Center) {
             if (state.isAnswered) {
                 RaisedButton(
-                    text = stringResource(R.string.assessment_finish),
-                    onClick = onFinish
+                    text = stringResource(
+                        if (state.isLast) R.string.assessment_finish else R.string.assessment_next
+                    ),
+                    onClick = if (state.isLast) onFinish else onNext
                 )
             }
         }
@@ -619,6 +628,7 @@ private fun QuestionPreview() {
             ),
             onPlaySound = {},
             onOptionSelected = {},
+            onNext = {},
             onFinish = {}
         )
     }
@@ -637,6 +647,7 @@ private fun AnsweredCorrectPreview() {
             ),
             onPlaySound = {},
             onOptionSelected = {},
+            onNext = {},
             onFinish = {}
         )
     }
@@ -655,6 +666,7 @@ private fun AnsweredIncorrectPreview() {
             ),
             onPlaySound = {},
             onOptionSelected = {},
+            onNext = {},
             onFinish = {}
         )
     }

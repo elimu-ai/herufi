@@ -123,6 +123,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
         val timeSpentMs = SystemClock.elapsedRealtime() - questionShownAtMs
 
         val additionalData = JSONObject()
+            .put("letter_sound_id", "${letterSoundGson.id}")
             .put("selected_letters", selectedOption.letters)
             .put("offered_letters", JSONArray(question.options.map { it.letters }))
 

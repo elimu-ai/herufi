@@ -3,6 +3,7 @@ package ai.elimu.herufi.ui.assessment
 import ai.elimu.analytics.utils.AssessmentEventUtil
 import ai.elimu.content_provider.utils.ContentProviderUtil.getAllLetterSoundGsons
 import ai.elimu.herufi.BuildConfig
+import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.model.v2.gson.content.LetterSoundGson
 import android.app.Application
 import android.os.SystemClock
@@ -124,6 +125,15 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
         val additionalData = JSONObject()
             .put("selected_letters", selectedOption.letters)
             .put("offered_letters", JSONArray(question.options.map { it.letters }))
+
+        AssessmentEventUtil.reportLiteracyAssessmentEvent(
+            literacySkill = LiteracySkill.LETTER_IDENTIFICATION,
+            masteryScore = question.masteryScoreFor(selectedOption),
+            timeSpentMs = timeSpentMs,
+            additionalData = additionalData,
+            context = getApplication(),
+            analyticsApplicationId = BuildConfig.ANALYTICS_APPLICATION_ID
+        )
 
         AssessmentEventUtil.reportLetterSoundAssessmentEvent(
             letterSoundGson = letterSoundGson,

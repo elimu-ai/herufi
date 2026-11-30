@@ -25,10 +25,14 @@ sealed interface LetterSoundAssessmentUiState {
     /** The content-provider could not be read, or it has too few letter-sounds to build a question. */
     data object Unavailable : LetterSoundAssessmentUiState
 
-    /** @param selectedOption `null` until the learner has pressed one of the options. */
+    /**
+     * @param selectedOption `null` until the learner has pressed one of the options.
+     * @param isLast Whether there are no more letter-sounds after this one.
+     */
     data class Question(
         val question: LetterSoundQuestion,
-        val selectedOption: LetterSoundOption? = null
+        val selectedOption: LetterSoundOption? = null,
+        val isLast: Boolean = false
     ) : LetterSoundAssessmentUiState {
         val isAnswered get() = selectedOption != null
         val isCorrect get() = selectedOption?.let { question.isCorrect(it) }
@@ -44,22 +48,34 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
     )
     val uiState: StateFlow<LetterSoundAssessmentUiState> = _uiState.asStateFlow()
 
-    /** The letter-sound the student is being assessed for. Needed when reporting the result. */
-    private var assessedLetterSoundGson: LetterSoundGson? = null
+    /** One question per letter-sound, in the order they are presented to the student. */
+    private var questions = emptyList<LetterSoundQuestion>()
 
-    /** When the question became visible; used to calculate `timeSpentMs`. */
+    /** The letter-sounds by option ID. Needed when reporting the results. */
+    private var letterSoundGsonsById = emptyMap<String, LetterSoundGson>()
+
+    private var questionIndex = 0
+
+    /** When the current question became visible; used to calculate `timeSpentMs`. */
     private var questionShownAtMs = 0L
 
+    /** The number of questions in this assessment; `0` until they have been loaded. */
+    val questionCount get() = questions.size
+
+    /** The number of questions answered correctly so far. */
+    var correctCount = 0
+        private set
+
     init {
-        loadQuestion()
+        loadQuestions()
     }
 
-    private class LoadedQuestion(
-        val question: LetterSoundQuestion,
-        val assessedLetterSoundGson: LetterSoundGson
+    private class LoadedQuestions(
+        val questions: List<LetterSoundQuestion>,
+        val letterSoundGsonsById: Map<String, LetterSoundGson>
     )
 
-    private fun loadQuestion() {
+    private fun loadQuestions() {
         viewModelScope.launch {
             val loaded = withContext(Dispatchers.IO) {
                 try {
@@ -81,30 +97,46 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
                             usageCount = gson.usageCount ?: 0
                         )
                     }
-                    val question = LetterSoundQuestionFactory.create(candidates)
-                    val assessedGson = question?.let { gsonByCandidateId[it.correctOption.id] }
-                    if (question != null && assessedGson != null) {
-                        LoadedQuestion(question, assessedGson)
-                    } else {
-                        null
-                    }
+                    val questions = LetterSoundQuestionFactory.createAll(candidates)
+                    Log.i(TAG, "questions.size: " + questions.size)
+                    LoadedQuestions(questions, gsonByCandidateId)
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to load letter-sounds", e)
                     null
                 }
             }
-            if (loaded != null) {
-                assessedLetterSoundGson = loaded.assessedLetterSoundGson
-                questionShownAtMs = SystemClock.elapsedRealtime()
-                _uiState.value = LetterSoundAssessmentUiState.Question(loaded.question)
+            if (loaded != null && loaded.questions.isNotEmpty()) {
+                questions = loaded.questions
+                letterSoundGsonsById = loaded.letterSoundGsonsById
+                showQuestion(0)
             } else {
                 _uiState.value = LetterSoundAssessmentUiState.Unavailable
             }
         }
     }
 
+    private fun showQuestion(index: Int) {
+        questionIndex = index
+        questionShownAtMs = SystemClock.elapsedRealtime()
+        _uiState.value = LetterSoundAssessmentUiState.Question(
+            question = questions[index],
+            isLast = index == questions.lastIndex
+        )
+    }
+
     /**
-     * Only the first answer counts and is reported; further presses are ignored.
+     * Moves on to the next letter-sound. Ignored if the current question has not been answered,
+     * or if it is the last one.
+     */
+    fun onNext() {
+        val state = _uiState.value
+        if (state !is LetterSoundAssessmentUiState.Question || !state.isAnswered || state.isLast) return
+
+        showQuestion(questionIndex + 1)
+    }
+
+    /**
+     * Only the first answer to each question counts and is reported; further presses are ignored.
      * Called from the main thread, so the check-then-set below cannot race.
      */
     fun onOptionSelected(option: LetterSoundOption) {
@@ -112,6 +144,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
         if (state !is LetterSoundAssessmentUiState.Question || state.isAnswered) return
 
         _uiState.value = state.copy(selectedOption = option)
+        if (state.question.isCorrect(option)) correctCount++
         reportAssessmentEvent(state.question, option)
     }
 
@@ -119,7 +152,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
      * Reports the result to the Analytics application (https://github.com/elimu-ai/analytics)
      */
     private fun reportAssessmentEvent(question: LetterSoundQuestion, selectedOption: LetterSoundOption) {
-        val letterSoundGson = assessedLetterSoundGson ?: return
+        val letterSoundGson = letterSoundGsonsById[question.correctOption.id] ?: return
         val timeSpentMs = SystemClock.elapsedRealtime() - questionShownAtMs
 
         val additionalData = JSONObject()

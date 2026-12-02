@@ -82,7 +82,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-private val Teal = Color(0xFF429488)
+private val Purple = Color(0xFF7B1FA2)
 
 /** The tile the learner picked turns dark blue (correct) or dark orange (incorrect). */
 private val SelectedCorrectColor = Color(0xFF1565C0)
@@ -99,9 +99,9 @@ private val InactiveLetterColor = Color(0xFFA6A6A6)
 /** Tiles waiting for an answer: same grey, but with a letter that is easy to read. */
 private val UnansweredLetterColor = Color(0xFF5F6368)
 
-/** Flat teal-on-off-white look used by the assessment screen. */
+/** Flat purple-on-off-white look used by the assessment screen. */
 internal val AssessmentColorScheme = lightColorScheme(
-    primary = Teal,
+    primary = Purple,
     onPrimary = Color.White,
     background = Color(0xFFFAFAFA),
     surface = Color(0xFFFAFAFA)
@@ -181,61 +181,66 @@ private fun QuestionContent(
     onNext: () -> Unit,
     onFinish: () -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(24.dp)
     ) {
-        // The learner has to listen before answering: the options can't be pressed until the
-        // sound has been played at least once.
-        var soundPlayed by rememberSaveable(state.question.correctOption.id) {
-            mutableStateOf(false)
-        }
-
-        // The sound is played by the learner pressing the ear. Nothing else is written on the
-        // screen, so the learner has to rely on what they hear.
-        PlaySoundButton(onClick = {
-            soundPlayed = true
-            onPlaySound(state.question)
-        })
-
-        Spacer(Modifier.height(48.dp))
-
-        // The two options: one correct, one incorrect. Square tiles, side by side.
-        Row(
-            modifier = Modifier
-                .widthIn(max = 480.dp)
-                .fillMaxWidth(0.85f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            state.question.options.forEach { option ->
-                OptionTile(
-                    option = option,
-                    state = state,
-                    enabled = soundPlayed,
-                    onClick = { onOptionSelected(option) },
-                    modifier = Modifier.weight(1f)
-                )
+            // The learner has to listen before answering: the options can't be pressed until the
+            // sound has been played at least once.
+            var soundPlayed by rememberSaveable(state.question.correctOption.id) {
+                mutableStateOf(false)
+            }
+
+            // The sound is played by the learner pressing the ear. Nothing else is written on the
+            // screen, so the learner has to rely on what they hear.
+            PlaySoundButton(onClick = {
+                soundPlayed = true
+                onPlaySound(state.question)
+            })
+
+            Spacer(Modifier.height(48.dp))
+
+            // The two options: one correct, one incorrect. Square tiles, side by side.
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth(0.85f),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                state.question.options.forEach { option ->
+                    OptionTile(
+                        option = option,
+                        state = state,
+                        enabled = soundPlayed,
+                        onClick = { onOptionSelected(option) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
-        Spacer(Modifier.height(32.dp))
-
-        // Reserve the space so that the tiles don't move when the button appears.
-        Box(modifier = Modifier.height(56.dp), contentAlignment = Alignment.Center) {
-            if (state.isAnswered) {
-                RaisedButton(
-                    text = stringResource(
-                        if (state.isLast) R.string.assessment_finish else R.string.assessment_next
-                    ),
-                    onClick = if (state.isLast) onFinish else onNext,
-                    // "Next" is shown as an arrow, while "Finish" is still written out
-                    iconRes = if (state.isLast) null else R.drawable.ic_arrow_forward
-                )
-            }
+        // The button sits in the bottom left corner, outside of the centered column, so that
+        // the tiles don't move when it appears.
+        if (state.isAnswered) {
+            RaisedButton(
+                text = stringResource(
+                    if (state.isLast) R.string.assessment_finish else R.string.assessment_next
+                ),
+                onClick = if (state.isLast) onFinish else onNext,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    // Leave room for the raised edge that sticks out below the button face
+                    .padding(bottom = 4.dp),
+                // Show Next as an arrow, while Finish is still written out.
+                iconRes = if (state.isLast) null else R.drawable.ic_arrow_forward
+            )
         }
     }
 }

@@ -1,11 +1,14 @@
 package ai.elimu.herufi.ui.assessment
 
 import ai.elimu.analytics.utils.AssessmentEventUtil
+import ai.elimu.analytics.utils.EventProviderUtil
 import ai.elimu.content_provider.utils.ContentProviderUtil.getAllLetterSoundGsons
 import ai.elimu.herufi.BuildConfig
 import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.model.v2.gson.content.LetterSoundGson
+import ai.elimu.model.v2.srs.SpacedRepetitionHelper
 import android.app.Application
+import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
@@ -94,7 +97,8 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
                             id = candidateId,
                             letters = gson.letters.joinToString("") { it.text },
                             soundIpa = gson.sounds.joinToString("") { it.valueIpa },
-                            usageCount = gson.usageCount ?: 0
+                            usageCount = gson.usageCount ?: 0,
+                            recallProbability = recallProbabilityFor(gson, getApplication())
                         )
                     }
                     val questions = LetterSoundQuestionFactory.createAll(candidates)
@@ -112,6 +116,23 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
             } else {
                 _uiState.value = LetterSoundAssessmentUiState.Unavailable
             }
+        }
+    }
+
+    /**
+     * Probability (0.0..1.0) that the student can recall a letter-sound, based on the assessment
+     * events stored in the Analytics application. Falls back to `0.0` (i.e. not memorized) if the
+     * events cannot be read, so that the letter-sound is still assessed.
+     */
+    private fun recallProbabilityFor(letterSoundGson: LetterSoundGson, context: Context): Float {
+        return try {
+            val assessmentEventGsons = EventProviderUtil.getLetterSoundAssessmentEventGsonsByLetterSound(
+                letterSoundGson, context, BuildConfig.ANALYTICS_APPLICATION_ID
+            )
+            SpacedRepetitionHelper.getRecallProbability(assessmentEventGsons)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to get recall probability for letter-sound ${letterSoundGson.id}", e)
+            0f
         }
     }
 

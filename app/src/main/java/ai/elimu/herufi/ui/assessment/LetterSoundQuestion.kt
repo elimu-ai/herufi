@@ -9,7 +9,9 @@ data class LetterSoundCandidate(
     val id: String,
     val letters: String,
     val soundIpa: String,
-    val usageCount: Int
+    val usageCount: Int,
+    /** Probability (0.0..1.0) that the student can still recall the letter-sound. */
+    val recallProbability: Float = 0f
 )
 
 /**
@@ -36,6 +38,9 @@ data class LetterSoundQuestion(
 
 object LetterSoundQuestionFactory {
 
+    /** Letter-sounds with a recall probability at or above this value are considered memorized. */
+    const val MEMORIZED_RECALL_PROBABILITY = 0.8f
+
     /**
      * Builds one question for each letter-sound correspondence, ordered from the most to the
      * least frequent.
@@ -46,7 +51,9 @@ object LetterSoundQuestionFactory {
      * correct answer is /k/ → "k", then "c" is not a fair distractor in any of its
      * letter-sounds, since it can also be pronounced /k/.)
      *
-     * Letter-sounds without letters or sounds, or without any valid distractor, are skipped.
+     * Letter-sounds without letters or sounds, or without any valid distractor, are skipped, and
+     * so are letter-sounds that have already been memorized (see [MEMORIZED_RECALL_PROBABILITY]).
+     * Memorized letter-sounds can still be used as distractors.
      */
     fun createAll(
         candidates: List<LetterSoundCandidate>,
@@ -62,6 +69,8 @@ object LetterSoundQuestionFactory {
             .mapValues { it.value.toSet() }
 
         return byFrequency.mapNotNull { correct ->
+            if (correct.recallProbability >= MEMORIZED_RECALL_PROBABILITY) return@mapNotNull null
+
             val spellings = spellingsBySound.getValue(correct.soundIpa)
             val distractor = byFrequency
                 .filter { it.soundIpa != correct.soundIpa && it.letters.lowercase() !in spellings }

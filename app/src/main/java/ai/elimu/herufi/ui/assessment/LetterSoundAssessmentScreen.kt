@@ -234,7 +234,7 @@ private fun QuestionContent(
                 ),
                 onClick = if (state.isLast) onFinish else onNext,
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
+                    .align(Alignment.BottomEnd)
                     // Leave room for the raised edge that sticks out below the button face
                     .padding(bottom = 4.dp)
             )

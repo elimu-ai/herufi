@@ -4,6 +4,7 @@ import ai.elimu.analytics.utils.AssessmentEventUtil
 import ai.elimu.analytics.utils.EventProviderUtil
 import ai.elimu.content_provider.utils.ContentProviderUtil.getAllLetterSoundGsons
 import ai.elimu.herufi.BuildConfig
+import ai.elimu.model.v2.enums.analytics.ContentType
 import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.model.v2.gson.content.LetterSoundGson
 import ai.elimu.model.v2.srs.SpacedRepetitionHelper
@@ -125,9 +126,16 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
      * events cannot be read, so that the letter-sound is still assessed.
      */
     private fun recallProbabilityFor(letterSoundGson: LetterSoundGson, context: Context): Float {
+        val letterSoundId = letterSoundGson.id ?: return 0f
         return try {
-            val assessmentEventGsons = EventProviderUtil.getLetterSoundAssessmentEventGsonsByLetterSound(
-                letterSoundGson, context, BuildConfig.ANALYTICS_APPLICATION_ID
+            // The events are returned with the most recent ones first, which is what
+            // `SpacedRepetitionHelper` expects
+            val assessmentEventGsons = EventProviderUtil.getLiteracyAssessmentEventGsons(
+                literacySkill = LiteracySkill.LETTER_IDENTIFICATION,
+                contentIds = listOf(letterSoundId),
+                contentType = ContentType.LETTER_SOUND,
+                context = context,
+                analyticsApplicationId = BuildConfig.ANALYTICS_APPLICATION_ID
             )
             val recallProbability = SpacedRepetitionHelper.getRecallProbability(assessmentEventGsons)
             Log.i(

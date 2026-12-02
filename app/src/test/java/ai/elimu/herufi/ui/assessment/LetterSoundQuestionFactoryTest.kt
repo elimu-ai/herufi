@@ -8,8 +8,13 @@ import kotlin.random.Random
 
 class LetterSoundQuestionFactoryTest {
 
-    private fun candidate(id: String, letters: String, ipa: String, usage: Int) =
-        LetterSoundCandidate(id, letters, ipa, usage)
+    private fun candidate(
+        id: String,
+        letters: String,
+        ipa: String,
+        usage: Int,
+        recall: Float = 0f
+    ) = LetterSoundCandidate(id, letters, ipa, usage, recall)
 
     private val threeCandidates = listOf(
         candidate("1", "m", "m", 10),
@@ -101,6 +106,44 @@ class LetterSoundQuestionFactoryTest {
         assertTrue(
             LetterSoundQuestionFactory.createAll(
                 listOf(candidate("1", "a", "æ", 1), candidate("2", "A", "æ", 1))
+            ).isEmpty()
+        )
+    }
+
+    @Test
+    fun skipsMemorizedLetterSounds() {
+        val questions = LetterSoundQuestionFactory.createAll(
+            listOf(
+                candidate("1", "a", "æ", 99, recall = 0.8f), // exactly at the threshold
+                candidate("2", "s", "s", 50, recall = 0.95f),
+                candidate("3", "m", "m", 10, recall = 0.79f)
+            )
+        )
+
+        assertEquals(listOf("3"), questions.map { it.correctOption.id })
+    }
+
+    @Test
+    fun memorizedLetterSoundsCanStillBeDistractors() {
+        val questions = LetterSoundQuestionFactory.createAll(
+            listOf(
+                candidate("1", "a", "æ", 99, recall = 0.9f),
+                candidate("2", "m", "m", 10, recall = 0.1f)
+            )
+        )
+
+        assertEquals(listOf("2"), questions.map { it.correctOption.id })
+        assertEquals("1", distractorOf(questions.single()).id)
+    }
+
+    @Test
+    fun returnsNoQuestionsWhenEveryLetterSoundIsMemorized() {
+        assertTrue(
+            LetterSoundQuestionFactory.createAll(
+                listOf(
+                    candidate("1", "a", "æ", 99, recall = 1f),
+                    candidate("2", "s", "s", 50, recall = 0.85f)
+                )
             ).isEmpty()
         )
     }

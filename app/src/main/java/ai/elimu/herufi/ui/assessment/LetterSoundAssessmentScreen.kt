@@ -180,59 +180,59 @@ private fun QuestionContent(
     onNext: () -> Unit,
     onFinish: () -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(24.dp)
     ) {
-        // The learner has to listen before answering: the options can't be pressed until the
-        // sound has been played at least once.
-        var soundPlayed by rememberSaveable(state.question.correctOption.id) {
-            mutableStateOf(false)
-        }
-
-        // The sound is played by the learner pressing the ear. Nothing else is written on the
-        // screen, so the learner has to rely on what they hear.
-        PlaySoundButton(onClick = {
-            soundPlayed = true
-            onPlaySound(state.question)
-        })
-
-        Spacer(Modifier.height(48.dp))
-
-        // The two options: one correct, one incorrect. Square tiles, side by side.
-        Row(
-            modifier = Modifier
-                .widthIn(max = 480.dp)
-                .fillMaxWidth(0.85f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            state.question.options.forEach { option ->
-                OptionTile(
-                    option = option,
-                    state = state,
-                    enabled = soundPlayed,
-                    onClick = { onOptionSelected(option) },
-                    modifier = Modifier.weight(1f)
-                )
+            // The learner has to listen before answering: the options can't be pressed until the
+            // sound has been played at least once.
+            var soundPlayed by rememberSaveable(state.question.correctOption.id) {
+                mutableStateOf(false)
+            }
+
+            // The sound is played by the learner pressing the ear. Nothing else is written on the
+            // screen, so the learner has to rely on what they hear.
+            PlaySoundButton(onClick = {
+                soundPlayed = true
+                onPlaySound(state.question)
+            })
+
+            Spacer(Modifier.height(48.dp))
+
+            // The two options: one correct, one incorrect. Square tiles, side by side.
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth(0.85f),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                state.question.options.forEach { option ->
+                    OptionTile(
+                        option = option,
+                        state = state,
+                        enabled = soundPlayed,
+                        onClick = { onOptionSelected(option) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
-        Spacer(Modifier.height(32.dp))
-
-        // Reserve the space so that the tiles don't move when the button appears.
-        Box(modifier = Modifier.height(56.dp), contentAlignment = Alignment.Center) {
-            if (state.isAnswered) {
-                RaisedButton(
-                    text = stringResource(
-                        if (state.isLast) R.string.assessment_finish else R.string.assessment_next
-                    ),
-                    onClick = if (state.isLast) onFinish else onNext
-                )
-            }
+        if (state.isAnswered) {
+            RaisedButton(
+                text = stringResource(
+                    if (state.isLast) R.string.assessment_finish else R.string.assessment_next
+                ),
+                onClick = if (state.isLast) onFinish else onNext,
+                modifier = Modifier.align(Alignment.BottomEnd)
+            )
         }
     }
 }

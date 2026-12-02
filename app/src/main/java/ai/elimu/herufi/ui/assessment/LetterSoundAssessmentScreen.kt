@@ -81,7 +81,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-private val Teal = Color(0xFF429488)
+private val Purple = Color(0xFF7B1FA2)
 
 /** The tile the learner picked turns dark blue (correct) or dark orange (incorrect). */
 private val SelectedCorrectColor = Color(0xFF1565C0)
@@ -98,9 +98,9 @@ private val InactiveLetterColor = Color(0xFFA6A6A6)
 /** Tiles waiting for an answer: same grey, but with a letter that is easy to read. */
 private val UnansweredLetterColor = Color(0xFF5F6368)
 
-/** Flat teal-on-off-white look used by the assessment screen. */
+/** Flat purple-on-off-white look used by the assessment screen. */
 internal val AssessmentColorScheme = lightColorScheme(
-    primary = Teal,
+    primary = Purple,
     onPrimary = Color.White,
     background = Color(0xFFFAFAFA),
     surface = Color(0xFFFAFAFA)

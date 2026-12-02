@@ -129,7 +129,12 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
             val assessmentEventGsons = EventProviderUtil.getLetterSoundAssessmentEventGsonsByLetterSound(
                 letterSoundGson, context, BuildConfig.ANALYTICS_APPLICATION_ID
             )
-            SpacedRepetitionHelper.getRecallProbability(assessmentEventGsons)
+            val recallProbability = SpacedRepetitionHelper.getRecallProbability(assessmentEventGsons)
+            Log.i(
+                TAG,
+                "letterSoundId: ${letterSoundGson.id}, events: ${assessmentEventGsons.size}, recallProbability: $recallProbability"
+            )
+            recallProbability
         } catch (e: Exception) {
             Log.w(TAG, "Failed to get recall probability for letter-sound ${letterSoundGson.id}", e)
             0f

@@ -1,6 +1,7 @@
 package ai.elimu.herufi.ui.assessment
 
 import ai.elimu.herufi.R
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -236,7 +237,9 @@ private fun QuestionContent(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     // Leave room for the raised edge that sticks out below the button face
-                    .padding(bottom = 4.dp)
+                    .padding(bottom = 4.dp),
+                // Show Next as an arrow, while Finish is still written out.
+                iconRes = if (state.isLast) null else R.drawable.ic_arrow_forward
             )
         }
     }
@@ -301,7 +304,13 @@ private fun RaisedSurface(
 }
 
 @Composable
-private fun RaisedButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun RaisedButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Shown instead of the [text], which is then only used as the description for screen readers. */
+    @DrawableRes iconRes: Int? = null
+) {
     RaisedSurface(
         faceColor = MaterialTheme.colorScheme.primary,
         shape = TileShape,
@@ -311,13 +320,22 @@ private fun RaisedButton(text: String, onClick: () -> Unit, modifier: Modifier =
             .height(48.dp)
             .widthIn(min = 160.dp)
     ) {
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.onPrimary,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
+        if (iconRes != null) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = text,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(32.dp)
+            )
+        } else {
+            Text(
+                text = text,
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
     }
 }
 

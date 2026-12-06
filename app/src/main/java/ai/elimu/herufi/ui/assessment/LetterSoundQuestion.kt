@@ -46,7 +46,7 @@ object LetterSoundQuestionFactory {
      * assessed on at a time. The remaining ones stay locked until enough of the unlocked ones
      * have been memorized.
      */
-    const val MAX_UNLOCKED_LETTER_SOUNDS = 5
+    const val MAX_UNLOCKED_LETTER_SOUNDS = 3
 
     /**
      * Builds one question for each unlocked letter-sound correspondence, ordered from the most

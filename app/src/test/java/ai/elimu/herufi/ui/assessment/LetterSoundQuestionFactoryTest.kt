@@ -148,6 +148,66 @@ class LetterSoundQuestionFactoryTest {
         )
     }
 
+    private val sevenCandidates = listOf(
+        candidate("1", "a", "æ", 70),
+        candidate("2", "s", "s", 60),
+        candidate("3", "m", "m", 50),
+        candidate("4", "t", "t", 40),
+        candidate("5", "i", "ɪ", 30),
+        candidate("6", "n", "n", 20),
+        candidate("7", "p", "p", 10)
+    )
+
+    @Test
+    fun unlocksOnlyTheMostFrequentUnmemorizedLetterSounds() {
+        val questions = LetterSoundQuestionFactory.createAll(sevenCandidates)
+
+        assertEquals(LetterSoundQuestionFactory.MAX_UNLOCKED_LETTER_SOUNDS, questions.size)
+        assertEquals(listOf("1", "2", "3", "4", "5"), questions.map { it.correctOption.id })
+    }
+
+    @Test
+    fun memorizingALetterSoundUnlocksTheNextOne() {
+        val beforeMastery = LetterSoundQuestionFactory.createAll(sevenCandidates, maxUnlocked = 2)
+        assertEquals(listOf("1", "2"), beforeMastery.map { it.correctOption.id })
+
+        val afterMastery = LetterSoundQuestionFactory.createAll(
+            sevenCandidates.map { if (it.id == "1") it.copy(recallProbability = 0.9f) else it },
+            maxUnlocked = 2
+        )
+        assertEquals(listOf("2", "3"), afterMastery.map { it.correctOption.id })
+    }
+
+    @Test
+    fun memorizedLetterSoundsDoNotUseUpUnlockSlots() {
+        val questions = LetterSoundQuestionFactory.createAll(
+            sevenCandidates.map {
+                if (it.id in setOf("1", "2", "3")) it.copy(recallProbability = 1f) else it
+            },
+            maxUnlocked = 2
+        )
+
+        assertEquals(listOf("4", "5"), questions.map { it.correctOption.id })
+    }
+
+    @Test
+    fun unlocksEveryUnmemorizedLetterSoundWhenThereAreFewerThanTheLimit() {
+        val questions = LetterSoundQuestionFactory.createAll(sevenCandidates, maxUnlocked = 10)
+
+        assertEquals(7, questions.size)
+    }
+
+    @Test
+    fun lockedLetterSoundsCanStillBeDistractors() {
+        val questions = LetterSoundQuestionFactory.createAll(
+            listOf(candidate("1", "a", "æ", 99), candidate("2", "s", "s", 50)),
+            maxUnlocked = 1
+        )
+
+        assertEquals(listOf("1"), questions.map { it.correctOption.id })
+        assertEquals("2", distractorOf(questions.single()).id)
+    }
+
     @Test
     fun optionOrderIsRandomised() {
         val candidates = listOf(candidate("1", "a", "æ", 99), candidate("2", "s", "s", 50))

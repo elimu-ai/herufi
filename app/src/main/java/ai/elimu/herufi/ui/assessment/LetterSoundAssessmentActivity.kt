@@ -21,8 +21,9 @@ import dagger.hilt.android.AndroidEntryPoint
 /**
  * Assesses knowledge of sound-to-letter correspondences.
  *
- * Iterates through all the letter-sounds, from the most to the least frequent. For each one, the
- * learner plays its sound and presses one of two letter options (one correct, one incorrect),
+ * Iterates through the unlocked letter-sounds, from the most to the least frequent. New
+ * letter-sounds are unlocked gradually, as the learner memorizes the previous ones. For each one,
+ * the learner plays its sound and presses one of two letter options (one correct, one incorrect),
  * then taps "Next" to continue.
  *
  * The activity finishes with [RESULT_OK] and the extras [EXTRA_CORRECT_COUNT] and

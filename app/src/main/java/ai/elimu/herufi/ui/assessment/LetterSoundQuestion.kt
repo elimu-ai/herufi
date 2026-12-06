@@ -42,8 +42,19 @@ object LetterSoundQuestionFactory {
     const val MEMORIZED_RECALL_PROBABILITY = 0.8f
 
     /**
-     * Builds one question for each letter-sound correspondence, ordered from the most to the
-     * least frequent.
+     * The maximum number of letter-sounds that are not yet memorized that the student is
+     * assessed on at a time. The remaining ones stay locked until enough of the unlocked ones
+     * have been memorized.
+     */
+    const val MAX_UNLOCKED_LETTER_SOUNDS = 5
+
+    /**
+     * Builds one question for each unlocked letter-sound correspondence, ordered from the most
+     * to the least frequent.
+     *
+     * Letter-sounds are unlocked gradually: only the [maxUnlocked] most frequent letter-sounds
+     * that have not been memorized yet get a question. When the student memorizes one of them
+     * (see [MEMORIZED_RECALL_PROBABILITY]), the next most frequent letter-sound takes its place.
      *
      * The distractor of each question is picked at random among the letter-sounds that cannot
      * also be a valid answer: neither its sound nor its letters may match the correct answer,
@@ -53,11 +64,13 @@ object LetterSoundQuestionFactory {
      *
      * Letter-sounds without letters or sounds, or without any valid distractor, are skipped, and
      * so are letter-sounds that have already been memorized (see [MEMORIZED_RECALL_PROBABILITY]).
-     * Memorized letter-sounds can still be used as distractors.
+     * Memorized letter-sounds, and letter-sounds that are still locked, can still be used as
+     * distractors.
      */
     fun createAll(
         candidates: List<LetterSoundCandidate>,
-        random: Random = Random.Default
+        random: Random = Random.Default,
+        maxUnlocked: Int = MAX_UNLOCKED_LETTER_SOUNDS
     ): List<LetterSoundQuestion> {
         val byFrequency = candidates
             .filter { it.letters.isNotBlank() && it.soundIpa.isNotBlank() }
@@ -68,7 +81,8 @@ object LetterSoundQuestionFactory {
             .groupBy({ it.soundIpa }, { it.letters.lowercase() })
             .mapValues { it.value.toSet() }
 
-        return byFrequency.mapNotNull { correct ->
+        // Lazy, so that no more distractors are picked once the unlocked letter-sounds are found
+        return byFrequency.asSequence().mapNotNull { correct ->
             if (correct.recallProbability >= MEMORIZED_RECALL_PROBABILITY) return@mapNotNull null
 
             val spellings = spellingsBySound.getValue(correct.soundIpa)
@@ -85,6 +99,6 @@ object LetterSoundQuestionFactory {
                 correctOption = correctOption,
                 options = listOf(correctOption, distractorOption).shuffled(random)
             )
-        }
+        }.take(maxUnlocked).toList()
     }
 }

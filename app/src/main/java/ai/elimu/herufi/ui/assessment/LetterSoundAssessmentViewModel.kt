@@ -52,7 +52,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
     )
     val uiState: StateFlow<LetterSoundAssessmentUiState> = _uiState.asStateFlow()
 
-    /** One question per letter-sound, in the order they are presented to the student. */
+    /** One question per unlocked letter-sound, in the order they are presented to the student. */
     private var questions = emptyList<LetterSoundQuestion>()
 
     /** The letter-sounds by option ID. Needed when reporting the results. */

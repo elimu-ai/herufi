@@ -163,7 +163,7 @@ class LetterSoundQuestionFactoryTest {
         val questions = LetterSoundQuestionFactory.createAll(sevenCandidates)
 
         assertEquals(LetterSoundQuestionFactory.MAX_UNLOCKED_LETTER_SOUNDS, questions.size)
-        assertEquals(listOf("1", "2", "3", "4", "5"), questions.map { it.correctOption.id })
+        assertEquals(listOf("1", "2", "3"), questions.map { it.correctOption.id })
     }
 
     @Test

@@ -27,6 +27,11 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- Don't let the device manufacturer force a narrower aspect ratio on large screens -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE"
+            android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

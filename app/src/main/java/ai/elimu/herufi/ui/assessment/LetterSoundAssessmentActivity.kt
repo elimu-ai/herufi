@@ -24,9 +24,10 @@ import dagger.hilt.android.AndroidEntryPoint
  * Iterates through the unlocked letter-sounds, from the most to the least frequent. New
  * letter-sounds are unlocked gradually, as the learner memorizes the previous ones. For each one,
  * the learner plays its sound and presses one of two letter options (one correct, one incorrect),
- * then taps "Next" to continue.
+ * then taps "Next" to continue. A question answered incorrectly is repeated after the others,
+ * until the learner answers it correctly.
  *
- * After the last question, a success screen is shown. The activity then finishes by itself with
+ * After every question has been answered correctly, a success screen is shown. The activity then finishes by itself with
  * [RESULT_OK] and the extras [EXTRA_CORRECT_COUNT] and [EXTRA_QUESTION_COUNT], so
  * callers can use `registerForActivityResult(StartActivityForResult())`.
  */
@@ -120,7 +121,7 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Int: the number of questions the learner answered correctly. */
+        /** Int: the number of questions the learner answered correctly on the first attempt. */
         const val EXTRA_CORRECT_COUNT = "ai.elimu.herufi.extra.CORRECT_COUNT"
 
         /** Int: the number of questions in the assessment. */

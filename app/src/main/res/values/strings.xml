@@ -8,6 +8,7 @@
     <string name="assessment_correct">Correct</string>
     <string name="assessment_incorrect">Incorrect</string>
     <string name="assessment_next">Next</string>
+    <string name="assessment_completed">Well done! You have completed all the tasks.</string>
     <string name="assessment_finish">Finish</string>
     <string name="assessment_unavailable">Letters could not be loaded. Please make sure the content provider app is installed.</string>
 </resources>

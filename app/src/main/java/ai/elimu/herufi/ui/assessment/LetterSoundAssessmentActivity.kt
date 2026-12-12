@@ -26,8 +26,8 @@ import dagger.hilt.android.AndroidEntryPoint
  * the learner plays its sound and presses one of two letter options (one correct, one incorrect),
  * then taps "Next" to continue.
  *
- * The activity finishes with [RESULT_OK] and the extras [EXTRA_CORRECT_COUNT] and
- * [EXTRA_QUESTION_COUNT] once the learner taps "Finish" after answering the last question, so
+ * After the last question, a success screen is shown. The activity then finishes by itself with
+ * [RESULT_OK] and the extras [EXTRA_CORRECT_COUNT] and [EXTRA_QUESTION_COUNT], so
  * callers can use `registerForActivityResult(StartActivityForResult())`.
  */
 @AndroidEntryPoint
@@ -96,7 +96,7 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
 
     private fun finishWithResult() {
         val state = viewModel.uiState.value
-        if (state is LetterSoundAssessmentUiState.Question && state.isLast && state.isAnswered) {
+        if (state is LetterSoundAssessmentUiState.Completed) {
             setResult(
                 RESULT_OK,
                 Intent()

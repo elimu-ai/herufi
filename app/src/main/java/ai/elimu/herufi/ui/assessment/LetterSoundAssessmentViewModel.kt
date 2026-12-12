@@ -29,6 +29,9 @@ sealed interface LetterSoundAssessmentUiState {
     /** The content-provider could not be read, or it has too few letter-sounds to build a question. */
     data object Unavailable : LetterSoundAssessmentUiState
 
+    /** The last question has been answered, and the learner has moved on from it. */
+    data object Completed : LetterSoundAssessmentUiState
+
     /**
      * @param selectedOption `null` until the learner has pressed one of the options.
      * @param isLast Whether there are no more letter-sounds after this one.
@@ -159,14 +162,18 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
     }
 
     /**
-     * Moves on to the next letter-sound. Ignored if the current question has not been answered,
-     * or if it is the last one.
+     * Moves on to the next letter-sound, or to [LetterSoundAssessmentUiState.Completed] after the
+     * last one. Ignored if the current question has not been answered.
      */
     fun onNext() {
         val state = _uiState.value
-        if (state !is LetterSoundAssessmentUiState.Question || !state.isAnswered || state.isLast) return
+        if (state !is LetterSoundAssessmentUiState.Question || !state.isAnswered) return
 
-        showQuestion(questionIndex + 1)
+        if (state.isLast) {
+            _uiState.value = LetterSoundAssessmentUiState.Completed
+        } else {
+            showQuestion(questionIndex + 1)
+        }
     }
 
     /**

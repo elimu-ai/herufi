@@ -147,7 +147,7 @@ fun LetterSoundAssessmentScreen(
             }
 
             // Keyed, so that nothing (animations, "sound played") carries over to the next question
-            is LetterSoundAssessmentUiState.Question -> key(uiState.question.correctOption.id) {
+            is LetterSoundAssessmentUiState.Question -> key(uiState.presentationNumber) {
                 QuestionContent(
                     state = uiState,
                     onPlaySound = onPlaySound,
@@ -196,7 +196,7 @@ private fun QuestionContent(
         ) {
             // The learner has to listen before answering: the options can't be pressed until the
             // sound has been played at least once.
-            var soundPlayed by rememberSaveable(state.question.correctOption.id) {
+            var soundPlayed by rememberSaveable(state.presentationNumber) {
                 mutableStateOf(false)
             }
 

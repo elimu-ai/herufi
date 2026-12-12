@@ -29,17 +29,18 @@ sealed interface LetterSoundAssessmentUiState {
     /** The content-provider could not be read, or it has too few letter-sounds to build a question. */
     data object Unavailable : LetterSoundAssessmentUiState
 
-    /** The last question has been answered, and the learner has moved on from it. */
+    /** Every question has been answered correctly, and the learner has moved on from it. */
     data object Completed : LetterSoundAssessmentUiState
 
     /**
      * @param selectedOption `null` until the learner has pressed one of the options.
-     * @param isLast Whether there are no more letter-sounds after this one.
+     * @param presentationNumber Differs each time a question is presented, also when the same
+     * question is repeated.
      */
     data class Question(
         val question: LetterSoundQuestion,
         val selectedOption: LetterSoundOption? = null,
-        val isLast: Boolean = false
+        val presentationNumber: Int = 0
     ) : LetterSoundAssessmentUiState {
         val isAnswered get() = selectedOption != null
         val isCorrect get() = selectedOption?.let { question.isCorrect(it) }
@@ -55,13 +56,19 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
     )
     val uiState: StateFlow<LetterSoundAssessmentUiState> = _uiState.asStateFlow()
 
-    /** One question per unlocked letter-sound, in the order they are presented to the student. */
+    /** One question per unlocked letter-sound. */
     private var questions = emptyList<LetterSoundQuestion>()
+
+    /** The questions that have not been answered correctly yet. */
+    private var queue = AssessmentQueue(questions)
 
     /** The letter-sounds by option ID. Needed when reporting the results. */
     private var letterSoundGsonsById = emptyMap<String, LetterSoundGson>()
 
-    private var questionIndex = 0
+    private var presentationCount = 0
+
+    /** IDs of the letter-sounds that have been answered at least once. */
+    private val answeredIds = mutableSetOf<String>()
 
     /** When the current question became visible; used to calculate `timeSpentMs`. */
     private var questionShownAtMs = 0L
@@ -69,7 +76,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
     /** The number of questions in this assessment; `0` until they have been loaded. */
     val questionCount get() = questions.size
 
-    /** The number of questions answered correctly so far. */
+    /** The number of questions answered correctly on the first attempt so far. */
     var correctCount = 0
         private set
 
@@ -116,7 +123,8 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
             if (loaded != null && loaded.questions.isNotEmpty()) {
                 questions = loaded.questions
                 letterSoundGsonsById = loaded.letterSoundGsonsById
-                showQuestion(0)
+                queue = AssessmentQueue(questions)
+                showCurrentQuestion()
             } else {
                 _uiState.value = LetterSoundAssessmentUiState.Unavailable
             }
@@ -152,32 +160,36 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
         }
     }
 
-    private fun showQuestion(index: Int) {
-        questionIndex = index
+    private fun showCurrentQuestion() {
+        val question = queue.current
+        if (question == null) {
+            _uiState.value = LetterSoundAssessmentUiState.Completed
+            return
+        }
         questionShownAtMs = SystemClock.elapsedRealtime()
         _uiState.value = LetterSoundAssessmentUiState.Question(
-            question = questions[index],
-            isLast = index == questions.lastIndex
+            question = question,
+            presentationNumber = ++presentationCount
         )
     }
 
     /**
-     * Moves on to the next letter-sound, or to [LetterSoundAssessmentUiState.Completed] after the
-     * last one. Ignored if the current question has not been answered.
+     * Moves on to the next question in the queue, or to [LetterSoundAssessmentUiState.Completed]
+     * when all of them have been answered correctly. A question that was answered incorrectly is
+     * presented again later. Ignored if the current question has not been answered.
      */
     fun onNext() {
         val state = _uiState.value
-        if (state !is LetterSoundAssessmentUiState.Question || !state.isAnswered) return
+        if (state !is LetterSoundAssessmentUiState.Question) return
+        val answeredCorrectly = state.isCorrect ?: return
 
-        if (state.isLast) {
-            _uiState.value = LetterSoundAssessmentUiState.Completed
-        } else {
-            showQuestion(questionIndex + 1)
-        }
+        queue.advance(answeredCorrectly)
+        showCurrentQuestion()
     }
 
     /**
-     * Only the first answer to each question counts and is reported; further presses are ignored.
+     * Only the first answer each time a question is presented counts and is reported; further
+     * presses are ignored.
      * Called from the main thread, so the check-then-set below cannot race.
      */
     fun onOptionSelected(option: LetterSoundOption) {
@@ -185,7 +197,9 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
         if (state !is LetterSoundAssessmentUiState.Question || state.isAnswered) return
 
         _uiState.value = state.copy(selectedOption = option)
-        if (state.question.isCorrect(option)) correctCount++
+        // Repeats don't count, so that the result shows what the student knew beforehand
+        val isFirstAttempt = answeredIds.add(state.question.correctOption.id)
+        if (isFirstAttempt && state.question.isCorrect(option)) correctCount++
         reportAssessmentEvent(state.question, option)
     }
 

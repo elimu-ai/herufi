@@ -4,6 +4,11 @@
     <uses-permission android:name="${contentProviderApplicationId}.provider.READ" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Fill the whole screen, also on large screens like tablets and unfolded foldables -->
+    <supports-screens
+        android:largeScreens="true"
+        android:xlargeScreens="true" />
+
     <queries>
         <provider android:authorities="${contentProviderApplicationId}.provider.letter_provider" />
         <provider android:authorities="${analyticsApplicationId}.provider.literacy_assessment_event_provider" />
@@ -17,6 +22,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:resizeableActivity="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">

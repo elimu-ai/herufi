@@ -230,16 +230,13 @@ private fun QuestionContent(
         // the tiles don't move when it appears.
         if (state.isAnswered) {
             RaisedButton(
-                text = stringResource(
-                    if (state.isLast) R.string.assessment_finish else R.string.assessment_next
-                ),
+                text = stringResource(R.string.assessment_next),
                 onClick = if (state.isLast) onFinish else onNext,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     // Leave room for the raised edge that sticks out below the button face
                     .padding(bottom = 4.dp),
-                // Show Next as an arrow, while Finish is still written out.
-                iconRes = if (state.isLast) null else R.drawable.ic_arrow_forward
+                iconRes = R.drawable.ic_arrow_forward
             )
         }
     }

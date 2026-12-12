@@ -29,8 +29,12 @@ sealed interface LetterSoundAssessmentUiState {
     /** The content-provider could not be read, or it has too few letter-sounds to build a question. */
     data object Unavailable : LetterSoundAssessmentUiState
 
-    /** Every question has been answered correctly, and the learner has moved on from it. */
-    data object Completed : LetterSoundAssessmentUiState
+    /**
+     * Every question has been answered correctly, and the learner has moved on from it.
+     *
+     * @param correctCount The number of questions answered correctly on the first attempt.
+     */
+    data class Completed(val correctCount: Int) : LetterSoundAssessmentUiState
 
     /**
      * @param selectedOption `null` until the learner has pressed one of the options.
@@ -163,7 +167,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
     private fun showCurrentQuestion() {
         val question = queue.current
         if (question == null) {
-            _uiState.value = LetterSoundAssessmentUiState.Completed
+            _uiState.value = LetterSoundAssessmentUiState.Completed(correctCount)
             return
         }
         questionShownAtMs = SystemClock.elapsedRealtime()

@@ -72,7 +72,10 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
                         )
                     },
                     onOptionSelected = ::onOptionSelected,
-                    onNext = ::onNext,
+                    onNext = viewModel::onNext,
+                    onStarShown = soundEffects::playStar,
+                    onAllStarsShown = soundEffects::playCompleted,
+                    onRocketCrash = soundEffects::playCrash,
                     onFinish = { finishWithResult() }
                 )
             }
@@ -93,16 +96,6 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
         val correct = state.question.isCorrect(option)
         soundEffects.play(correct)
         if (!correct) vibrator.vibrateIncorrect()
-    }
-
-    private fun onNext() {
-        // Ignore extra presses, so that the fanfare only plays once
-        if (viewModel.uiState.value == LetterSoundAssessmentUiState.Completed) return
-
-        viewModel.onNext()
-        if (viewModel.uiState.value == LetterSoundAssessmentUiState.Completed) {
-            soundEffects.playCompleted()
-        }
     }
 
     private fun finishWithResult() {

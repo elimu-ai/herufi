@@ -7,7 +7,8 @@ import android.media.SoundPool
 
 /**
  * Soft feedback sounds for the assessment: a rising two-note tune for a correct answer, and
- * its opposite, a falling "uh-oh", for an incorrect one. Call [release] when done.
+ * its opposite, a falling "uh-oh", for an incorrect one, plus a short fanfare for completing the
+ * assessment. Call [release] when done.
  */
 class AssessmentSoundEffects(context: Context) {
 
@@ -26,9 +27,14 @@ class AssessmentSoundEffects(context: Context) {
     // Loaded asynchronously, but they are tiny and are long loaded by the time the learner answers
     private val successId = soundPool.load(context, R.raw.assessment_success, 1)
     private val failureId = soundPool.load(context, R.raw.assessment_failure, 1)
+    private val completedId = soundPool.load(context, R.raw.assessment_completed, 1)
 
     fun play(correct: Boolean) {
         soundPool.play(if (correct) successId else failureId, 1f, 1f, 1, 0, 1f)
+    }
+
+    fun playCompleted() {
+        soundPool.play(completedId, 1f, 1f, 1, 0, 1f)
     }
 
     fun release() {

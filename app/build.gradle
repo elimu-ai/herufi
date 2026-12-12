@@ -17,8 +17,8 @@ android {
     defaultConfig {
         minSdkVersion 29
         targetSdkVersion 36
-        versionCode 2000023
-        versionName "2.0.23"
+        versionCode 2000024
+        versionName "2.0.24-SNAPSHOT"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

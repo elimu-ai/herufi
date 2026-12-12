@@ -115,6 +115,7 @@ fun LetterSoundAssessmentScreen(
     onNext: () -> Unit,
     onStarShown: (Int) -> Unit,
     onAllStarsShown: () -> Unit,
+    onRocketCrash: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -158,12 +159,19 @@ fun LetterSoundAssessmentScreen(
                 )
             }
 
-            is LetterSoundAssessmentUiState.Completed -> AssessmentCompletedScreen(
-                correctCount = uiState.correctCount,
-                onStarShown = onStarShown,
-                onAllStarsShown = onAllStarsShown,
-                onAnimationFinished = onFinish
-            )
+            is LetterSoundAssessmentUiState.Completed -> if (uiState.correctCount > 0) {
+                AssessmentCompletedScreen(
+                    correctCount = uiState.correctCount,
+                    onStarShown = onStarShown,
+                    onAllStarsShown = onAllStarsShown,
+                    onAnimationFinished = onFinish
+                )
+            } else {
+                RocketStruggleScreen(
+                    onCrash = onRocketCrash,
+                    onAnimationFinished = onFinish
+                )
+            }
         }
     }
 }
@@ -658,6 +666,7 @@ private fun QuestionPreview() {
             onNext = {},
             onStarShown = {},
             onAllStarsShown = {},
+            onRocketCrash = {},
             onFinish = {}
         )
     }
@@ -679,6 +688,7 @@ private fun AnsweredCorrectPreview() {
             onNext = {},
             onStarShown = {},
             onAllStarsShown = {},
+            onRocketCrash = {},
             onFinish = {}
         )
     }
@@ -700,6 +710,7 @@ private fun AnsweredIncorrectPreview() {
             onNext = {},
             onStarShown = {},
             onAllStarsShown = {},
+            onRocketCrash = {},
             onFinish = {}
         )
     }

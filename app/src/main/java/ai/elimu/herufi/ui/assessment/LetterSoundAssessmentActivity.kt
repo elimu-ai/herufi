@@ -75,6 +75,7 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
                     onNext = viewModel::onNext,
                     onStarShown = soundEffects::playStar,
                     onAllStarsShown = soundEffects::playCompleted,
+                    onRocketCrash = soundEffects::playCrash,
                     onFinish = { finishWithResult() }
                 )
             }

@@ -48,7 +48,8 @@ private const val HOLD_DURATION_MS = 400L
  * fly out from behind them. Nothing is written on the screen, so it can be understood without
  * being able to read.
  *
- * @param correctCount The number of questions answered correctly on the first attempt.
+ * @param correctCount The number of questions answered correctly on the first attempt; at least 1.
+ * See [RocketStruggleScreen] for when there are none.
  * @param onStarShown Called with the index of each star as it starts to appear.
  * @param onAllStarsShown Called when the last star has appeared and the bursts begin.
  * @param onAnimationFinished Called once the animation has played, or if the learner presses back.
@@ -64,9 +65,8 @@ internal fun AssessmentCompletedScreen(
     val currentOnStarShown by rememberUpdatedState(onStarShown)
     val currentOnAllStarsShown by rememberUpdatedState(onAllStarsShown)
     val currentOnAnimationFinished by rememberUpdatedState(onAnimationFinished)
-    val starCount = correctCount.coerceAtLeast(1)
     // How far each star has appeared, from 0 (hidden) to 1 (fully shown)
-    val stars = remember(starCount) { List(starCount) { Animatable(0f) } }
+    val stars = remember(correctCount) { List(correctCount) { Animatable(0f) } }
     val burst = remember { Animatable(0f) }
 
     // The assessment has been completed, so going back must not cancel its result
@@ -107,11 +107,11 @@ internal fun AssessmentCompletedScreen(
         drawStarBurst(burst.value)
 
         // Shrink the stars if needed, so that the whole row fits on the screen
-        val maxRadius = minOf(96.dp.toPx(), size.width / (starCount * 2.3f))
+        val maxRadius = minOf(96.dp.toPx(), size.width / (correctCount * 2.3f))
         val spacing = maxRadius * 2.1f
         stars.forEachIndexed { index, star ->
             // Position relative to the middle of the row: -1, 0, 1 for three stars
-            val position = index - (starCount - 1) / 2f
+            val position = index - (correctCount - 1) / 2f
             drawEarnedStar(
                 centre = Offset(
                     x = center.x + position * spacing,

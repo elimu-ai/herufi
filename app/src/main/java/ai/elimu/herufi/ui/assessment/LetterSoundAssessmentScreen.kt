@@ -152,10 +152,13 @@ fun LetterSoundAssessmentScreen(
                     state = uiState,
                     onPlaySound = onPlaySound,
                     onOptionSelected = onOptionSelected,
-                    onNext = onNext,
-                    onFinish = onFinish
+                    onNext = onNext
                 )
             }
+
+            LetterSoundAssessmentUiState.Completed -> AssessmentCompletedScreen(
+                onAnimationFinished = onFinish
+            )
         }
     }
 }
@@ -178,8 +181,7 @@ private fun QuestionContent(
     state: LetterSoundAssessmentUiState.Question,
     onPlaySound: (LetterSoundQuestion) -> Unit,
     onOptionSelected: (LetterSoundOption) -> Unit,
-    onNext: () -> Unit,
-    onFinish: () -> Unit
+    onNext: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -230,16 +232,13 @@ private fun QuestionContent(
         // the tiles don't move when it appears.
         if (state.isAnswered) {
             RaisedButton(
-                text = stringResource(
-                    if (state.isLast) R.string.assessment_finish else R.string.assessment_next
-                ),
-                onClick = if (state.isLast) onFinish else onNext,
+                text = stringResource(R.string.assessment_next),
+                onClick = onNext,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     // Leave room for the raised edge that sticks out below the button face
                     .padding(bottom = 4.dp),
-                // Show Next as an arrow, while Finish is still written out.
-                iconRes = if (state.isLast) null else R.drawable.ic_arrow_forward
+                iconRes = R.drawable.ic_arrow_forward
             )
         }
     }
@@ -435,7 +434,7 @@ private val StarParticles: List<StarParticle> = Random(7).let { random ->
 }
 
 /** A five-pointed star with a radius of 1, centred on (0, 0). */
-private val UnitStar = Path().apply {
+internal val UnitStar = Path().apply {
     for (i in 0 until 10) {
         val radius = if (i % 2 == 0) 1f else 0.5f
         val angle = -PI / 2 + i * PI / 5
@@ -447,7 +446,7 @@ private val UnitStar = Path().apply {
 }
 
 /** Draws the stars flying out from the centre; [progress] goes from 0 (start) to 1 (gone). */
-private fun DrawScope.drawStarBurst(progress: Float) {
+internal fun DrawScope.drawStarBurst(progress: Float) {
     if (progress <= 0f || progress >= 1f) return
 
     val flown = 1f - (1f - progress) * (1f - progress) * (1f - progress) // fast start, slow end

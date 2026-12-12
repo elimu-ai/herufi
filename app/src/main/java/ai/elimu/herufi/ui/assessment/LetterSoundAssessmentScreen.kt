@@ -113,6 +113,8 @@ fun LetterSoundAssessmentScreen(
     onPlaySound: (LetterSoundQuestion) -> Unit,
     onOptionSelected: (LetterSoundOption) -> Unit,
     onNext: () -> Unit,
+    onStarShown: (Int) -> Unit,
+    onAllStarsShown: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -158,6 +160,8 @@ fun LetterSoundAssessmentScreen(
 
             is LetterSoundAssessmentUiState.Completed -> AssessmentCompletedScreen(
                 correctCount = uiState.correctCount,
+                onStarShown = onStarShown,
+                onAllStarsShown = onAllStarsShown,
                 onAnimationFinished = onFinish
             )
         }
@@ -652,6 +656,8 @@ private fun QuestionPreview() {
             onPlaySound = {},
             onOptionSelected = {},
             onNext = {},
+            onStarShown = {},
+            onAllStarsShown = {},
             onFinish = {}
         )
     }
@@ -671,6 +677,8 @@ private fun AnsweredCorrectPreview() {
             onPlaySound = {},
             onOptionSelected = {},
             onNext = {},
+            onStarShown = {},
+            onAllStarsShown = {},
             onFinish = {}
         )
     }
@@ -690,6 +698,8 @@ private fun AnsweredIncorrectPreview() {
             onPlaySound = {},
             onOptionSelected = {},
             onNext = {},
+            onStarShown = {},
+            onAllStarsShown = {},
             onFinish = {}
         )
     }

@@ -7,8 +7,8 @@ import android.media.SoundPool
 
 /**
  * Soft feedback sounds for the assessment: a rising two-note tune for a correct answer, and
- * its opposite, a falling "uh-oh", for an incorrect one, plus a short fanfare for completing the
- * assessment. Call [release] when done.
+ * its opposite, a falling "uh-oh", for an incorrect one. For completing the assessment there is a
+ * ding for each star earned, followed by a short fanfare. Call [release] when done.
  */
 class AssessmentSoundEffects(context: Context) {
 
@@ -29,8 +29,17 @@ class AssessmentSoundEffects(context: Context) {
     private val failureId = soundPool.load(context, R.raw.assessment_failure, 1)
     private val completedId = soundPool.load(context, R.raw.assessment_completed, 1)
 
+    private val starId = soundPool.load(context, R.raw.assessment_star, 1)
+
     fun play(correct: Boolean) {
         soundPool.play(if (correct) successId else failureId, 1f, 1f, 1, 0, 1f)
+    }
+
+    /** Each star sounds a little higher than the one before it ([index] starts at 0). */
+    fun playStar(index: Int) {
+        // SoundPool supports playback rates up to 2.0
+        val rate = (1f + STAR_PITCH_STEP * index).coerceAtMost(2f)
+        soundPool.play(starId, 1f, 1f, 1, 0, rate)
     }
 
     fun playCompleted() {
@@ -39,5 +48,9 @@ class AssessmentSoundEffects(context: Context) {
 
     fun release() {
         soundPool.release()
+    }
+
+    private companion object {
+        const val STAR_PITCH_STEP = 0.12f
     }
 }

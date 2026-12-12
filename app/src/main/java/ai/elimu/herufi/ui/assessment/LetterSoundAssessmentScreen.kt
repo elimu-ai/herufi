@@ -156,7 +156,8 @@ fun LetterSoundAssessmentScreen(
                 )
             }
 
-            LetterSoundAssessmentUiState.Completed -> AssessmentCompletedScreen(
+            is LetterSoundAssessmentUiState.Completed -> AssessmentCompletedScreen(
+                correctCount = uiState.correctCount,
                 onAnimationFinished = onFinish
             )
         }

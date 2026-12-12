@@ -97,10 +97,10 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
 
     private fun onNext() {
         // Ignore extra presses, so that the fanfare only plays once
-        if (viewModel.uiState.value == LetterSoundAssessmentUiState.Completed) return
+        if (viewModel.uiState.value is LetterSoundAssessmentUiState.Completed) return
 
         viewModel.onNext()
-        if (viewModel.uiState.value == LetterSoundAssessmentUiState.Completed) {
+        if (viewModel.uiState.value is LetterSoundAssessmentUiState.Completed) {
             soundEffects.playCompleted()
         }
     }

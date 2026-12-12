@@ -43,10 +43,14 @@ private const val HOLD_DURATION_MS = 400L
  * small stars fly out from behind it. Nothing is written on the screen, so it can be understood
  * without being able to read.
  *
+ * @param correctCount The number of questions answered correctly on the first attempt.
  * @param onAnimationFinished Called once the animation has played, or if the learner presses back.
  */
 @Composable
-internal fun AssessmentCompletedScreen(onAnimationFinished: () -> Unit) {
+internal fun AssessmentCompletedScreen(
+    correctCount: Int,
+    onAnimationFinished: () -> Unit
+) {
     val description = stringResource(R.string.assessment_completed)
     val currentOnAnimationFinished by rememberUpdatedState(onAnimationFinished)
     val starScale = remember { Animatable(0f) }

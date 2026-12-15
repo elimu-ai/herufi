@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Calendar
 
 sealed interface LetterSoundAssessmentUiState {
     data object Loading : LetterSoundAssessmentUiState
@@ -152,7 +153,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
                 context = context,
                 analyticsApplicationId = BuildConfig.ANALYTICS_APPLICATION_ID
             )
-            val recallProbability = SpacedRepetitionHelper.getRecallProbability(assessmentEventGsons)
+            val recallProbability = SpacedRepetitionHelper.getRecallProbability(assessmentEventGsons, Calendar.getInstance())
             Log.i(
                 TAG,
                 "letterSoundId: ${letterSoundGson.id}, events: ${assessmentEventGsons.size}, recallProbability: $recallProbability"
@@ -221,15 +222,6 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
 
         AssessmentEventUtil.reportLiteracyAssessmentEvent(
             literacySkill = LiteracySkill.LETTER_IDENTIFICATION,
-            masteryScore = question.masteryScoreFor(selectedOption),
-            timeSpentMs = timeSpentMs,
-            additionalData = additionalData,
-            context = getApplication(),
-            analyticsApplicationId = BuildConfig.ANALYTICS_APPLICATION_ID
-        )
-
-        AssessmentEventUtil.reportLetterSoundAssessmentEvent(
-            letterSoundGson = letterSoundGson,
             masteryScore = question.masteryScoreFor(selectedOption),
             timeSpentMs = timeSpentMs,
             additionalData = additionalData,

@@ -1,7 +1,6 @@
 package ai.elimu.herufi
 
 import ai.elimu.herufi.databinding.ActivityMainBinding
-import ai.elimu.herufi.ui.LetterSoundListActivity
 import ai.elimu.herufi.ui.assessment.LetterSoundAssessmentActivity
 import android.content.Intent
 import android.os.Bundle
@@ -27,7 +26,6 @@ class MainActivity : AppCompatActivity() {
         Log.i(javaClass.name, "onStart")
         super.onStart()
 
-//        val intent = Intent(applicationContext, LetterSoundListActivity::class.java)
         val intent = Intent(applicationContext, LetterSoundAssessmentActivity::class.java)
         startActivity(intent)
         finish()

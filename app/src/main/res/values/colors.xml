@@ -5,8 +5,6 @@
     <color name="colorAccent">@color/green_accent_1</color>
 
     <color name="green_accent_1">#B9f6CA</color>
-    <color name="green_lighten_2">#81C784</color>
     <color name="green_lighten_1">#66BB6A</color>
     <color name="green">#4CAF50</color>
-    <color name="green_darken_2">#388E3C</color>
 </resources>

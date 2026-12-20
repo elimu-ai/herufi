@@ -1,6 +1,5 @@
 package ai.elimu.herufi
 
-import ai.elimu.herufi.databinding.ActivityMainBinding
 import ai.elimu.herufi.ui.assessment.LetterSoundAssessmentActivity
 import android.content.Intent
 import android.os.Bundle
@@ -9,14 +8,9 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
-
     override fun onCreate(savedInstanceState: Bundle?) {
         Log.i(javaClass.name, "onCreate")
         super.onCreate(savedInstanceState)
-
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         // Verify that the content-provider APK has been installed
         // TODO

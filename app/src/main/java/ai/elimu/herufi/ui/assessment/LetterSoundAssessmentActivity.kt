@@ -40,6 +40,7 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
     private lateinit var ttsViewModel: TextToSpeechViewModel
     private lateinit var soundEffects: AssessmentSoundEffects
     private lateinit var vibrator: AssessmentVibrator
+    private var hasBeenPaused = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Log.i(TAG, "onCreate")
@@ -79,6 +80,22 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
                     onFinish = { finishWithResult() }
                 )
             }
+        }
+        viewModel.reload()
+    }
+
+    override fun onPause() {
+        Log.i(TAG, "onPause")
+        hasBeenPaused = true
+        super.onPause()
+    }
+
+    override fun onResume() {
+        Log.i(TAG, "onResume")
+        super.onResume()
+        if (hasBeenPaused) {
+            hasBeenPaused = false
+            recreate()
         }
     }
 

@@ -47,7 +47,6 @@ android {
     }
 
     buildFeatures {
-        viewBinding true
         compose true
     }
 }
@@ -55,8 +54,6 @@ android {
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
     implementation libs.elimu.content.provider // https://jitpack.io/#ai.elimu/content-provider
-
-    implementation libs.androidx.constraint.layout
 
     implementation libs.material
     implementation libs.flexbox

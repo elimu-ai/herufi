@@ -2,7 +2,6 @@
 elimuContentProvider = "1.4.112"
 material = "1.13.0"
 junit = "4.13.2"
-flexbox = "3.0.0"
 hilt = "2.57.2"
 composeBom = "2025.09.00"
 activityCompose = "1.11.0"
@@ -14,7 +13,6 @@ agp = "8.9.1"
 
 [libraries]
 elimu-content-provider = { group = "ai.elimu", name = "content-provider", version.ref = "elimuContentProvider" }
-flexbox = { group = "com.google.android.flexbox", name = "flexbox", version.ref = "flexbox" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidXJunit" }
 androidx-espresso = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidXEspresso" }

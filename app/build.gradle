@@ -52,11 +52,9 @@ android {
 }
 
 dependencies {
-    implementation fileTree(dir: "libs", include: ["*.jar"])
     implementation libs.elimu.content.provider // https://jitpack.io/#ai.elimu/content-provider
 
     implementation libs.material
-    implementation libs.flexbox
     implementation libs.hilt.android
     kapt libs.hilt.compiler
 

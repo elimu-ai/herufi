@@ -85,16 +85,32 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
     var correctCount = 0
         private set
 
-    init {
-        loadQuestions()
-    }
+    private var reloadGeneration = 0
 
     private class LoadedQuestions(
         val questions: List<LetterSoundQuestion>,
         val letterSoundGsonsById: Map<String, LetterSoundGson>
     )
 
-    private fun loadQuestions() {
+    /**
+     * Reloads the assessment from scratch.
+     *
+     * This resets progress and the timer state, so the same activity instance never retains
+     * assessment progress after it has been backgrounded.
+     */
+    fun reload() {
+        questions = emptyList()
+        queue = AssessmentQueue(questions)
+        letterSoundGsonsById = emptyMap()
+        presentationCount = 0
+        answeredIds.clear()
+        questionShownAtMs = 0L
+        correctCount = 0
+        _uiState.value = LetterSoundAssessmentUiState.Loading
+        loadQuestions(++reloadGeneration)
+    }
+
+    private fun loadQuestions(generation: Int) {
         viewModelScope.launch {
             val loaded = withContext(Dispatchers.IO) {
                 try {
@@ -125,6 +141,7 @@ class LetterSoundAssessmentViewModel(application: Application) : AndroidViewMode
                     null
                 }
             }
+            if (generation != reloadGeneration) return@launch
             if (loaded != null && loaded.questions.isNotEmpty()) {
                 questions = loaded.questions
                 letterSoundGsonsById = loaded.letterSoundGsonsById

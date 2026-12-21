@@ -1,13 +1,13 @@
 package ai.elimu.herufi.ui.assessment
 
 import ai.elimu.herufi.R
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -244,14 +245,12 @@ private fun QuestionContent(
         // The button sits in the bottom left corner, outside of the centered column, so that
         // the tiles don't move when it appears.
         if (state.isAnswered) {
-            RaisedButton(
-                text = stringResource(R.string.assessment_next),
+            NextButton(
                 onClick = onNext,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     // Leave room for the raised edge that sticks out below the button face
-                    .padding(bottom = 4.dp),
-                iconRes = R.drawable.ic_arrow_forward
+                    .padding(bottom = RaisedEdgeHeight)
             )
         }
     }
@@ -319,9 +318,7 @@ private fun RaisedSurface(
 private fun RaisedButton(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** Shown instead of the [text], which is then only used as the description for screen readers. */
-    @DrawableRes iconRes: Int? = null
+    modifier: Modifier = Modifier
 ) {
     RaisedSurface(
         faceColor = MaterialTheme.colorScheme.primary,
@@ -332,21 +329,41 @@ private fun RaisedButton(
             .height(48.dp)
             .widthIn(min = 160.dp)
     ) {
-        if (iconRes != null) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = text,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(32.dp)
-            )
-        } else {
-            Text(
-                text = text,
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.onPrimary,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
+    }
+}
+
+/** A round button with an arrow pointing to the right, for going on to the next question. */
+@Composable
+private fun NextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val description = stringResource(R.string.assessment_next)
+    RaisedSurface(
+        faceColor = MaterialTheme.colorScheme.primary,
+        shape = CircleShape,
+        onClick = onClick,
+        modifier = modifier
+            .size(width = 112.dp, height = 56.dp)
+            .semantics { contentDescription = description }
+    ) {
+        val arrowColor = MaterialTheme.colorScheme.onPrimary
+        Canvas(modifier = Modifier.size(28.dp)) {
+            val strokeWidth = 3.dp.toPx()
+            val tail = Offset(size.width * 0.1f, size.height / 2f)
+            val tip = Offset(size.width * 0.9f, size.height / 2f)
+            val headSize = size.width * 0.38f
+
+            drawLine(arrowColor, tail, tip, strokeWidth, StrokeCap.Round)
+            drawLine(arrowColor, tip, Offset(tip.x - headSize, tip.y - headSize), strokeWidth, StrokeCap.Round)
+            drawLine(arrowColor, tip, Offset(tip.x - headSize, tip.y + headSize), strokeWidth, StrokeCap.Round)
         }
     }
 }

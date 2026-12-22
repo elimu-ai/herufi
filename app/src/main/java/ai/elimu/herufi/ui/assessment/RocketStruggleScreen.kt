@@ -7,6 +7,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +71,10 @@ private val Power = listOf(
     2800 to 0f, LIFT_OFF_MS to 1f
 )
 
+/** The engine power (0 to 1) at the start of each [stepMs] of the animation. */
+internal fun rocketEnginePower(stepMs: Int): List<Float> =
+    (0 until DURATION_MS step stepMs).map { valueAt(Power, it.toFloat()) }
+
 /** How visible the starry sky is (0 to 1) over time: it appears as the rocket lifts off. */
 private val Sky = listOf(LIFT_OFF_MS to 0f, 4300 to 1f)
 
@@ -87,18 +92,32 @@ private val SkyStars = listOf(
  * into a sky of stars, to encourage the learner to keep trying. Nothing is written on the screen,
  * so it can be understood without being able to read.
  *
+ * @param onEngineStart Called when the animation starts, i.e. the timeline of the engine.
+ * @param onEngineStop Called when the screen is left, which can be before the engine has stopped.
  * @param onCrash Called when the rocket hits the ground.
  * @param onAnimationFinished Called once the animation has played, or if the learner presses back.
  */
 @Composable
-internal fun RocketStruggleScreen(onCrash: () -> Unit, onAnimationFinished: () -> Unit) {
+internal fun RocketStruggleScreen(
+    onEngineStart: () -> Unit,
+    onEngineStop: () -> Unit,
+    onCrash: () -> Unit,
+    onAnimationFinished: () -> Unit
+) {
     val description = stringResource(R.string.assessment_completed)
+    val currentOnEngineStart by rememberUpdatedState(onEngineStart)
+    val currentOnEngineStop by rememberUpdatedState(onEngineStop)
     val currentOnCrash by rememberUpdatedState(onCrash)
     val currentOnAnimationFinished by rememberUpdatedState(onAnimationFinished)
     val timeMs = remember { Animatable(0f) }
 
     // The assessment has been completed, so going back must not cancel its result
     BackHandler(onBack = onAnimationFinished)
+
+    DisposableEffect(Unit) {
+        currentOnEngineStart()
+        onDispose { currentOnEngineStop() }
+    }
 
     LaunchedEffect(Unit) {
         coroutineScope {

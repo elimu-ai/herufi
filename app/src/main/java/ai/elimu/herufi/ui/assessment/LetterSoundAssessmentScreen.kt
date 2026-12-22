@@ -116,6 +116,8 @@ fun LetterSoundAssessmentScreen(
     onNext: () -> Unit,
     onStarShown: (Int) -> Unit,
     onAllStarsShown: () -> Unit,
+    onRocketEngineStart: () -> Unit,
+    onRocketEngineStop: () -> Unit,
     onRocketCrash: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
@@ -169,6 +171,8 @@ fun LetterSoundAssessmentScreen(
                 )
             } else {
                 RocketStruggleScreen(
+                    onEngineStart = onRocketEngineStart,
+                    onEngineStop = onRocketEngineStop,
                     onCrash = onRocketCrash,
                     onAnimationFinished = onFinish
                 )
@@ -683,6 +687,8 @@ private fun QuestionPreview() {
             onNext = {},
             onStarShown = {},
             onAllStarsShown = {},
+            onRocketEngineStart = {},
+            onRocketEngineStop = {},
             onRocketCrash = {},
             onFinish = {}
         )
@@ -705,6 +711,8 @@ private fun AnsweredCorrectPreview() {
             onNext = {},
             onStarShown = {},
             onAllStarsShown = {},
+            onRocketEngineStart = {},
+            onRocketEngineStop = {},
             onRocketCrash = {},
             onFinish = {}
         )
@@ -727,6 +735,8 @@ private fun AnsweredIncorrectPreview() {
             onNext = {},
             onStarShown = {},
             onAllStarsShown = {},
+            onRocketEngineStart = {},
+            onRocketEngineStop = {},
             onRocketCrash = {},
             onFinish = {}
         )

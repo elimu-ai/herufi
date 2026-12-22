@@ -76,6 +76,8 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
                     onNext = viewModel::onNext,
                     onStarShown = soundEffects::playStar,
                     onAllStarsShown = soundEffects::playCompleted,
+                    onRocketEngineStart = vibrator::vibrateRocketEngine,
+                    onRocketEngineStop = vibrator::cancel,
                     onRocketCrash = soundEffects::playCrash,
                     onFinish = { finishWithResult() }
                 )
@@ -87,6 +89,7 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
     override fun onPause() {
         Log.i(TAG, "onPause")
         hasBeenPaused = true
+        vibrator.cancel()
         super.onPause()
     }
 

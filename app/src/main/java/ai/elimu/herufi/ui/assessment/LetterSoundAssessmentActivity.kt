@@ -15,6 +15,9 @@ import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -52,6 +55,7 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+        hideStatusBar()
 
         ttsViewModel = ViewModelProvider(this)[TextToSpeechViewModelImpl::class.java]
         soundEffects = AssessmentSoundEffects(this)
@@ -105,6 +109,14 @@ class LetterSoundAssessmentActivity : ComponentActivity() {
     override fun onDestroy() {
         soundEffects.release()
         super.onDestroy()
+    }
+
+    /** Removes distractions from the screen. Swiping from the top shows the bar temporarily. */
+    private fun hideStatusBar() {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.statusBars())
+        }
     }
 
     private fun onOptionSelected(option: LetterSoundOption) {

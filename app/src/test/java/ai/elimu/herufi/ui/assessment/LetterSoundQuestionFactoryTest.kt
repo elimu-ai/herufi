@@ -86,6 +86,22 @@ class LetterSoundQuestionFactoryTest {
     }
 
     @Test
+    fun skipsSilentLetters_alsoAsDistractors() {
+        val questions = LetterSoundQuestionFactory.createAll(
+            listOf(
+                candidate("1", "्", "∅", 999),
+                candidate("2", "क", "k", 5),
+                candidate("3", "म", "m", 1)
+            )
+        )
+
+        assertEquals(listOf("2", "3"), questions.map { it.correctOption.id })
+        questions.forEach { question ->
+            assertTrue(question.options.none { it.id == "1" })
+        }
+    }
+
+    @Test
     fun skipsOnlyTheLetterSoundsWithoutAValidDistractor() {
         // For /k/, the only other letter-sound is spelled "c", which can also be /k/
         val questions = LetterSoundQuestionFactory.createAll(

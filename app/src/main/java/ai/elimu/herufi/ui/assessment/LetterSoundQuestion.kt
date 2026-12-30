@@ -48,6 +48,9 @@ object LetterSoundQuestionFactory {
      */
     const val MAX_UNLOCKED_LETTER_SOUNDS = 3
 
+    /** IPA value of letters that have no sound of their own, e.g. the Hindi virama (्). */
+    private const val SILENT_IPA = "∅"
+
     /**
      * Builds one question for each unlocked letter-sound correspondence, ordered from the most
      * to the least frequent.
@@ -64,6 +67,7 @@ object LetterSoundQuestionFactory {
      *
      * Letter-sounds without letters or sounds, or without any valid distractor, are skipped, and
      * so are letter-sounds that have already been memorized (see [MEMORIZED_RECALL_PROBABILITY]).
+     * Silent letters (see [SILENT_IPA]) are never shown, not even as distractors.
      * Memorized letter-sounds, and letter-sounds that are still locked, can still be used as
      * distractors.
      */
@@ -73,7 +77,11 @@ object LetterSoundQuestionFactory {
         maxUnlocked: Int = MAX_UNLOCKED_LETTER_SOUNDS
     ): List<LetterSoundQuestion> {
         val byFrequency = candidates
-            .filter { it.letters.isNotBlank() && it.soundIpa.isNotBlank() }
+            .filter {
+                it.letters.isNotBlank() &&
+                    it.soundIpa.isNotBlank() &&
+                    it.soundIpa != SILENT_IPA
+            }
             .sortedByDescending { it.usageCount }
 
         // For each sound, all the letters that can represent it
